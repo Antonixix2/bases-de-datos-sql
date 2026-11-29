@@ -1,0 +1,138 @@
+USE [ArtVault]
+GO
+/****** Object:  Table [dbo].[CITY]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CITY](
+	[idCity] [smallint] NOT NULL,
+	[total_museums] [tinyint] NOT NULL,
+	[address] [varchar](50) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[idCity] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CLUB]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CLUB](
+	[IdClub] [smallint] IDENTITY(1,1) NOT NULL,
+	[location] [varchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[IdClub] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[EXHIBITION]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[EXHIBITION](
+	[id] [smallint] IDENTITY(1,1) NOT NULL,
+	[title] [varchar](70) NOT NULL,
+	[DateEx] [date] NOT NULL,
+	[OpTime] [time](7) NOT NULL,
+	[CloTime] [time](7) NOT NULL,
+	[TargetAud] [varchar](13) NOT NULL,
+	[Category] [varchar](20) NOT NULL,
+	[MaxVis] [tinyint] NOT NULL,
+	[DescripExh] [varchar](200) NOT NULL,
+	[Room] [varchar](20) NOT NULL,
+	[UserCurator] [varchar](40) NULL,
+	[idCity] [smallint] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[REGISTER]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[REGISTER](
+	[UserName] [varchar](40) NOT NULL,
+	[IdExh] [smallint] NOT NULL,
+	[DateReg] [date] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[UserName] ASC,
+	[IdExh] ASC,
+	[DateReg] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[REVIEW]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[REVIEW](
+	[UserName] [varchar](40) NOT NULL,
+	[IdExh] [smallint] NOT NULL,
+	[datereview] [date] NOT NULL,
+	[text] [varchar](200) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[UserName] ASC,
+	[IdExh] ASC,
+	[datereview] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[USEER]    Script Date: 07/01/2026 18:10:24 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[USEER](
+	[UserName] [varchar](40) NOT NULL,
+	[NameUser] [varchar](30) NOT NULL,
+	[Surnames] [varchar](50) NOT NULL,
+	[Password] [char](8) NOT NULL,
+	[Email] [varchar](150) NOT NULL,
+	[curator] [bit] NOT NULL,
+	[IdClub] [smallint] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[UserName] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[EXHIBITION]  WITH CHECK ADD FOREIGN KEY([idCity])
+REFERENCES [dbo].[CITY] ([idCity])
+GO
+ALTER TABLE [dbo].[EXHIBITION]  WITH CHECK ADD FOREIGN KEY([UserCurator])
+REFERENCES [dbo].[USEER] ([UserName])
+GO
+ALTER TABLE [dbo].[REGISTER]  WITH CHECK ADD FOREIGN KEY([IdExh])
+REFERENCES [dbo].[EXHIBITION] ([id])
+GO
+ALTER TABLE [dbo].[REGISTER]  WITH CHECK ADD FOREIGN KEY([UserName])
+REFERENCES [dbo].[USEER] ([UserName])
+GO
+ALTER TABLE [dbo].[REVIEW]  WITH CHECK ADD FOREIGN KEY([IdExh])
+REFERENCES [dbo].[EXHIBITION] ([id])
+GO
+ALTER TABLE [dbo].[REVIEW]  WITH CHECK ADD FOREIGN KEY([UserName])
+REFERENCES [dbo].[USEER] ([UserName])
+GO
+ALTER TABLE [dbo].[USEER]  WITH CHECK ADD FOREIGN KEY([IdClub])
+REFERENCES [dbo].[CLUB] ([IdClub])
+GO
+ALTER TABLE [dbo].[EXHIBITION]  WITH CHECK ADD CHECK  (([Category]='Digital Illustration' OR [Category]='Photography' OR [Category]='Painting'))
+GO
+ALTER TABLE [dbo].[EXHIBITION]  WITH CHECK ADD CHECK  (([MaxVis]<=(50)))
+GO
+ALTER TABLE [dbo].[EXHIBITION]  WITH CHECK ADD CHECK  (([TargetAud]='Professionals' OR [TargetAud]='Art Student' OR [TargetAud]='General'))
+GO
+ALTER TABLE [dbo].[USEER]  WITH CHECK ADD CHECK  (([Email] like '%_@__%.__%'))
+GO
